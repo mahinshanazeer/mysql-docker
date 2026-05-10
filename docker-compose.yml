@@ -5,19 +5,19 @@ services:
     restart: always
     environment:
       MYSQL_DATABASE: mydb
+      MYSQL_USER: appuser
       MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root_password
       MYSQL_PASSWORD_FILE: /run/secrets/mysql_password
-      MYSQL_USER: appuser
     secrets:
       - mysql_root_password
       - mysql_password
     ports:
       - "3306:3306"
     volumes:
-      - db_data:./data
+      - ./data:/var/lib/mysql
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$(cat /run/secrets/mysql_root_password)"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pstrongrootpassword"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -25,10 +25,6 @@ services:
 
 secrets:
   mysql_root_password:
-    external: true          # created outside compose, on the server
+    file: ./secrets/mysql_root_password
   mysql_password:
-    external: true
-
-volumes:
-  db_data:
-    driver: local
+    file: ./secrets/mysql_password
